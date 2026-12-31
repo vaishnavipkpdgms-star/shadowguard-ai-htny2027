@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisMask Guardrail</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <svg
+          id="status-logo"
+          width="30"
+          height="30"
+          viewBox="0 0 40 40"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M20 3L6.5 8.2C5.6 8.55 5 9.42 5 10.38V19.6C5 28.08 11.15 34.48 19.16 36.82C19.71 36.98 20.29 36.98 20.84 36.82C28.85 34.48 35 28.08 35 19.6V10.38C35 9.42 34.4 8.55 33.5 8.2L20 3Z"
+            fill="#1E293B"
+            stroke="#64748B"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <rect x="11" y="14.5" width="18" height="3.6" rx="1.8" fill="#FFFFFF" />
+          <rect x="13" y="20.2" width="14" height="3.2" rx="1.6" fill="#93C5FD" />
+          <circle
+            id="status-dot"
+            cx="31"
+            cy="30"
+            r="6"
+            fill="#059669"
+            stroke="#0F172A"
+            stroke-width="2.2"
+          />
+        </svg>
+        <div>
+          <h1>AegisMask</h1>
+          <p class="subtitle">Local Privacy Guardrail · v0.4.0</p>
+        </div>
+      </div>
+
+      <label class="switch" title="Toggle local protection on test page">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <main class="content">
+      <section class="status-card" id="status-card">
+        <p class="status-label" id="status-label">Active Protection</p>
+        <p class="status-desc" id="status-desc">
+          Scanning prompts locally on the documented test AI page only.
+        </p>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <span>Consecutive Bypass Counter</span>
+          <strong class="mono" id="bypass-count">0 / 3</strong>
+        </div>
+        <div class="bars" id="bypass-bars" aria-label="Bypass counter">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </div>
+        <div class="row-actions">
+          <span class="hint">Escalates only after 3 consecutive raw bypasses.</span>
+          <button type="button" class="link-btn" id="btn-reset-counter">Reset</button>
+        </div>
+        <div id="escalation-preview" class="esc-preview hidden"></div>
+        <div id="retry-row" class="retry-row hidden">
+          <span class="hint" id="delivery-status-text"></span>
+          <button type="button" class="btn-retry" id="btn-retry-delivery">
+            Retry Delivery
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="section-title">Local Masking Categories</p>
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>API Keys &amp; Cloud Credentials</span>
+            <input type="checkbox" data-category="API_KEY" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Email Addresses</span>
+            <input type="checkbox" data-category="EMAIL" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Internal Project Names</span>
+            <input type="checkbox" data-category="INTERNAL_PROJECT" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Financial Tags</span>
+            <input type="checkbox" data-category="FINANCIAL_TAG" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Bearer / JWT Tokens</span>
+            <input type="checkbox" data-category="TOKEN" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Phone Numbers</span>
+            <input type="checkbox" data-category="PHONE" checked />
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <label class="section-title" for="backend-url">
+          Local Governance Backend (Loopback Only)
+        </label>
+        <input
+          type="url"
+          id="backend-url"
+          class="text-input"
+          placeholder="http://localhost:3000/api/escalations"
+        />
+        <div class="save-row">
+          <span class="hint" id="backend-save-status">Strictly localhost / 127.0.0.1.</span>
+          <button type="button" class="btn-secondary" id="btn-save-backend">Save</button>
+        </div>
+        <div class="ext-id-row">
+          <span class="hint">Extension ID (for <code>AEGIS_EXTENSION_ID</code>):</span>
+          <div class="ext-id-copy">
+            <code id="extension-id" class="ext-id-code">—</code>
+            <button type="button" class="link-btn" id="btn-copy-ext-id">Copy ID</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <label class="section-title" for="nebius-url">
+          Nebius Destination URL (Placeholder)
+        </label>
+        <input
+          type="url"
+          id="nebius-url"
+          class="text-input"
+          placeholder="https://nebius-enterprise.placeholder.internal/workspace"
+        />
+        <div class="save-row">
+          <span class="hint" id="save-status">No Nebius API connected yet.</span>
+          <button type="button" class="btn-primary" id="btn-save-url">Save</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>
+          <strong>Scope:</strong> Enabled only on
+          <code>localhost:3000/extension-test-ai.html</code>. Does not protect every AI
+          website.
+        </p>
+        <p class="privacy-note">
+          Zero raw prompts, masked prompts, secrets, or mappings are stored or sent.
+          Strike-3 escalations send validated metadata only to localhost.
+        </p>
+      </footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
